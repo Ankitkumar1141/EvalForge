@@ -15,7 +15,7 @@ Follow these steps to import and run the AI Model Evaluation & Comparison Automa
    - **TypeSafe AI** (`typeSafeAiApi` for structured evaluation)
 4. **Outbound Network Access**: Required for the LLM provider APIs, TypeSafe AI, and QuickChart (`n8n-nodes-base.quickChart`).
 
-> **Note on Credentials:** All credential IDs and instance metadata have been stripped from [workflow/ai-model-evaluation.json](../workflow/ai-model-evaluation.json). Some nodes in the exported template retain `"__aiGatewayManaged": true` from the original environment; if you are using your own API keys in self-hosted n8n, simply select or create your own provider credentials on each node.
+> **Note on Credentials:** All credential IDs, instance IDs, and environment-specific metadata (`__aiGatewayManaged`) have been removed from [workflow/ai-model-evaluation.json](../workflow/ai-model-evaluation.json). Simply select or create your own provider credentials on each node after importing.
 
 ## Step 1: Import the Workflow
 

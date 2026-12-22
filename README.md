@@ -1,6 +1,6 @@
 # AI Model Evaluation & Comparison Automation
 
-An automated n8n workflow that generates a shared benchmark dataset, evaluates five large language models on identical test cases, scores and calibrates responses with structured AI evaluation, ranks model performance, and produces visual comparison charts.
+An automated n8n workflow that generates a shared benchmark dataset, evaluates five large language models on identical test cases, scores responses and measures confidence with structured AI evaluation, ranks model performance, and produces visual comparison charts.
 
 ## Overview
 
@@ -101,12 +101,14 @@ For full details on the rubric, schema, and prompt structure, see [docs/evaluati
 
 ## Screenshots
 
-- **Workflow Overview**  
-  ![Workflow Overview](screenshots/workflow-overview.png)
-- **Model Score Comparison**  
-  ![Model Score Comparison](screenshots/model-comparison.png)
-- **Evaluation Confidence Comparison**  
-  ![Evaluation Confidence Comparison](screenshots/confidence-comparison.png)
+### Workflow Overview
+![Workflow Overview](screenshots/workflow-overview.png)
+
+### Model Score Comparison
+![Model Score Comparison](screenshots/model-comparison.png)
+
+### Evaluation Confidence Comparison
+![Evaluation Confidence Comparison](screenshots/confidence-comparison.png)
 
 ## Installation and Setup
 

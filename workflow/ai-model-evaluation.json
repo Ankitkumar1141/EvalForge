@@ -112,8 +112,7 @@
       "credentials": {
         "googlePalmApi": {
           "id": null,
-          "name": "",
-          "__aiGatewayManaged": true
+          "name": ""
         }
       }
     },
@@ -201,8 +200,7 @@
       "credentials": {
         "anthropicApi": {
           "id": null,
-          "name": "",
-          "__aiGatewayManaged": true
+          "name": ""
         }
       }
     },
@@ -285,8 +283,7 @@
       "credentials": {
         "deepSeekApi": {
           "id": null,
-          "name": "",
-          "__aiGatewayManaged": true
+          "name": ""
         }
       }
     },
@@ -375,8 +372,7 @@
       "credentials": {
         "openAiApi": {
           "id": null,
-          "name": "",
-          "__aiGatewayManaged": true
+          "name": ""
         }
       }
     },
@@ -521,7 +517,7 @@
     },
     {
       "parameters": {
-        "content": "model & Avg.Score(/4)\n\nclaude Sonnet-3.76\nDeepseek V4.1 Flash-3.59\nGemini Hydrogen-3.57\nGroq-3.48\nGPT-5.2\n\nKey Finding: Claude Sonnet currently leads in answer quality across our 10 test questions.",
+        "content": "Model & Avg. Score (/4)\n\nClaude Sonnet - 3.63\nGemini Hydrogen - 3.15\nGPT-5.2 - 3.10\nGroq - 3.07\nDeepSeek V4.1 Flash - 3.03\n\nKey Finding: Claude Sonnet currently leads in answer quality across the 10 benchmark questions.",
         "height": 240,
         "color": 2
       },
@@ -612,8 +608,7 @@
       "credentials": {
         "typeSafeAiApi": {
           "id": null,
-          "name": "",
-          "__aiGatewayManaged": true
+          "name": ""
         }
       }
     },
