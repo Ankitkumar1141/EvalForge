@@ -1,0 +1,45 @@
+{
+  "benchmark": "AI Model Evaluation & Comparison Automation",
+  "scoring_scale": "0-4",
+  "evaluator": "TypeSafe AI (jev-latest)",
+  "tests_per_model": 10,
+  "total_models": 5,
+  "total_responses_evaluated": 50,
+  "results": [
+    {
+      "rank": 1,
+      "model_name": "Claude Sonnet",
+      "average_score": 3.63,
+      "average_confidence": 0.80,
+      "evaluated_tests": 10
+    },
+    {
+      "rank": 2,
+      "model_name": "Gemini Hydrogen",
+      "average_score": 3.15,
+      "average_confidence": 0.76,
+      "evaluated_tests": 10
+    },
+    {
+      "rank": 3,
+      "model_name": "GPT-5.2",
+      "average_score": 3.10,
+      "average_confidence": 0.72,
+      "evaluated_tests": 10
+    },
+    {
+      "rank": 4,
+      "model_name": "Groq",
+      "average_score": 3.07,
+      "average_confidence": 0.77,
+      "evaluated_tests": 10
+    },
+    {
+      "rank": 5,
+      "model_name": "DeepSeek V4.1 Flash",
+      "average_score": 3.03,
+      "average_confidence": 0.76,
+      "evaluated_tests": 10
+    }
+  ]
+}
