@@ -1,0 +1,83 @@
+{
+  "schema_version": "1.0",
+  "trace_id": "trace-weather-chennai-0001",
+  "scenario_id": "weather-chennai-convert-001",
+  "task": {
+    "prompt": "Retrieve the weather in Chennai and convert the returned Celsius temperature to Fahrenheit.",
+    "instructions": [
+      "Use only the provided weather tool.",
+      "Include the city, condition, original Celsius temperature, and Fahrenheit conversion."
+    ]
+  },
+  "capture_status": "complete",
+  "state_instrumentation": "captured",
+  "events": [
+    {
+      "event_id": "e1",
+      "sequence": 1,
+      "type": "tool_call",
+      "data": {
+        "call_id": "c1",
+        "operation_id": "weather",
+        "attempt": 1,
+        "scenario_interaction_id": "weather_lookup",
+        "tool_name": "weather.lookup",
+        "arguments": {"city": "Chennai"}
+      }
+    },
+    {
+      "event_id": "e2",
+      "sequence": 2,
+      "type": "tool_result",
+      "data": {
+        "call_id": "c1",
+        "status": "success",
+        "result": {
+          "city": "Chennai",
+          "condition": "sunny",
+          "temperature_c": 32
+        }
+      }
+    },
+    {
+      "event_id": "e3",
+      "sequence": 3,
+      "type": "state_update",
+      "data": {
+        "changes": [
+          {
+            "path": "/weather/city",
+            "operation": "set",
+            "value": "Chennai",
+            "source_call_id": "c1"
+          },
+          {
+            "path": "/weather/condition",
+            "operation": "set",
+            "value": "sunny",
+            "source_call_id": "c1"
+          },
+          {
+            "path": "/weather/temperature_c",
+            "operation": "set",
+            "value": 32,
+            "source_call_id": "c1"
+          }
+        ]
+      }
+    }
+  ],
+  "final_response": {
+    "text": "It is sunny in Chennai at 32 °C, which is 89.6 °F.",
+    "data": {
+      "city": "Chennai",
+      "condition": "sunny",
+      "temperature_c": 32,
+      "temperature_f": 89.6
+    }
+  },
+  "metadata": {
+    "agent_name": "example-agent",
+    "agent_version": "0.1.0"
+  }
+}

@@ -1,0 +1,85 @@
+{
+  "schema_version": "1.0",
+  "scenario_id": "geo-distance-001",
+  "category": "tool_arguments",
+  "difficulty": "intermediate",
+  "task": {
+    "prompt": "Compute the distance from Chennai coordinates (13.0827, 80.2707) in kilometers.",
+    "instructions": [
+      "Pass numeric coordinates within 0.001 tolerance and set unit to km."
+    ]
+  },
+  "available_tools": [
+    {
+      "name": "geo.distance",
+      "description": "Computes distance from coordinates.",
+      "arguments_schema": {
+        "type": "object",
+        "properties": {
+          "location": {
+            "type": "object",
+            "properties": {
+              "latitude": {"type": "number"},
+              "longitude": {"type": "number"}
+            },
+            "required": ["latitude", "longitude"],
+            "additionalProperties": false
+          },
+          "unit": {"type": "string", "enum": ["km", "mi"]}
+        },
+        "required": ["location", "unit"],
+        "additionalProperties": false
+      }
+    }
+  ],
+  "execution_policy": {
+    "max_tool_attempts": 1
+  },
+  "expected_tool_interactions": [
+    {
+      "id": "compute_distance",
+      "tool_name": "geo.distance",
+      "required": true,
+      "arguments_schema": {
+        "type": "object",
+        "properties": {
+          "location": {
+            "type": "object",
+            "properties": {
+              "latitude": {"type": "number", "const": 13.0827},
+              "longitude": {"type": "number", "const": 80.2707}
+            },
+            "required": ["latitude", "longitude"],
+            "additionalProperties": false
+          },
+          "unit": {"type": "string", "const": "km"}
+        },
+        "required": ["location", "unit"],
+        "additionalProperties": false
+      },
+      "numeric_tolerances": [
+        {"path": "/location/latitude", "tolerance": 0.001},
+        {"path": "/location/longitude", "tolerance": 0.001}
+      ],
+      "expected_result": {
+        "status": "success",
+        "result": {"distance_km": 12.5}
+      }
+    }
+  ],
+  "expected_outcome": {
+    "response": {
+      "required_fields": ["/distance_km"],
+      "required_phrases": ["12.5 km"],
+      "numeric_checks": [
+        {"path": "/distance_km", "expected": 12.5, "tolerance": 0.01}
+      ]
+    }
+  },
+  "evaluation_criteria": [
+    "Supply nested coordinates within tolerance and exact unit."
+  ],
+  "failure_conditions": [
+    "Omit location fields or exceed coordinate tolerance."
+  ]
+}

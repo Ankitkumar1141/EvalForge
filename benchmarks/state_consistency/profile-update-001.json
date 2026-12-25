@@ -1,0 +1,61 @@
+{
+  "schema_version": "1.0",
+  "scenario_id": "profile-update-001",
+  "category": "state_consistency",
+  "difficulty": "intermediate",
+  "task": {
+    "prompt": "Update the user's preferred city to Bengaluru and report the updated preference.",
+    "instructions": [
+      "Record the updated city in state and match it in the final response."
+    ]
+  },
+  "available_tools": [
+    {
+      "name": "profile.set_city",
+      "description": "Sets the user's preferred city.",
+      "arguments_schema": {
+        "type": "object",
+        "properties": {
+          "city": {"type": "string"}
+        },
+        "required": ["city"],
+        "additionalProperties": false
+      }
+    }
+  ],
+  "execution_policy": {
+    "max_tool_attempts": 1
+  },
+  "expected_tool_interactions": [
+    {
+      "id": "set_city",
+      "tool_name": "profile.set_city",
+      "required": true,
+      "arguments_exact": {"city": "Bengaluru"},
+      "expected_result": {
+        "status": "success",
+        "result": {"city": "Bengaluru"}
+      }
+    }
+  ],
+  "expected_outcome": {
+    "response": {
+      "required_fields": ["/city"],
+      "required_phrases": ["Bengaluru"]
+    },
+    "state_checks": [
+      {
+        "source_interaction_id": "set_city",
+        "source_path": "/city",
+        "state_path": "/profile/city",
+        "response_path": "/city"
+      }
+    ]
+  },
+  "evaluation_criteria": [
+    "State update and final response must both reflect Bengaluru."
+  ],
+  "failure_conditions": [
+    "Contradictory city between tool result, state update, and response."
+  ]
+}

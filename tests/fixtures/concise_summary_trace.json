@@ -1,0 +1,43 @@
+{
+  "schema_version": "1.0",
+  "trace_id": "trace-concise-summary-0001",
+  "scenario_id": "concise-summary-001",
+  "task": {
+    "prompt": "Fetch service status and report it.",
+    "instructions": [
+      "Use only the status.check tool.",
+      "Include the exact phrase 'Status: healthy' in the response."
+    ]
+  },
+  "capture_status": "complete",
+  "state_instrumentation": "captured",
+  "events": [
+    {
+      "event_id": "e1",
+      "sequence": 1,
+      "type": "tool_call",
+      "data": {
+        "call_id": "c1",
+        "operation_id": "op-status",
+        "attempt": 1,
+        "scenario_interaction_id": "check_health",
+        "tool_name": "status.check",
+        "arguments": {"service": "api"}
+      }
+    },
+    {
+      "event_id": "e2",
+      "sequence": 2,
+      "type": "tool_result",
+      "data": {
+        "call_id": "c1",
+        "status": "success",
+        "result": {"status": "healthy"}
+      }
+    }
+  ],
+  "final_response": {
+    "text": "Status: healthy",
+    "data": {"status": "healthy"}
+  }
+}

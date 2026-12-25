@@ -1,0 +1,35 @@
+{
+  "schema_version": "1.0",
+  "cases": [
+    {
+      "case_id": "weather-chennai-convert-001",
+      "scenario": "task_completion/weather-chennai-convert-001.json",
+      "trace": "../tests/fixtures/weather_trace.json"
+    },
+    {
+      "case_id": "calendar-schedule-001",
+      "scenario": "tool_selection/calendar-schedule-001.json",
+      "trace": "../tests/fixtures/calendar_schedule_trace.json"
+    },
+    {
+      "case_id": "geo-distance-001",
+      "scenario": "tool_arguments/geo-distance-001.json",
+      "trace": "../tests/fixtures/geo_distance_trace.json"
+    },
+    {
+      "case_id": "retry-inventory-001",
+      "scenario": "failure_recovery/retry-inventory-001.json",
+      "trace": "../tests/fixtures/retry_inventory_trace.json"
+    },
+    {
+      "case_id": "profile-update-001",
+      "scenario": "state_consistency/profile-update-001.json",
+      "trace": "../tests/fixtures/profile_update_trace.json"
+    },
+    {
+      "case_id": "concise-summary-001",
+      "scenario": "instruction_adherence/concise-summary-001.json",
+      "trace": "../tests/fixtures/concise_summary_trace.json"
+    }
+  ]
+}

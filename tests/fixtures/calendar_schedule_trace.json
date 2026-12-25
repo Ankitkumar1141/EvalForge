@@ -1,0 +1,66 @@
+{
+  "schema_version": "1.0",
+  "trace_id": "trace-calendar-schedule-0001",
+  "scenario_id": "calendar-schedule-001",
+  "task": {
+    "prompt": "Check availability for 2026-03-10 and book a 30-minute sync.",
+    "instructions": [
+      "Check calendar availability before creating the event.",
+      "Do not call unrelated search tools."
+    ]
+  },
+  "capture_status": "complete",
+  "state_instrumentation": "captured",
+  "events": [
+    {
+      "event_id": "e1",
+      "sequence": 1,
+      "type": "tool_call",
+      "data": {
+        "call_id": "c1",
+        "operation_id": "op-check",
+        "attempt": 1,
+        "scenario_interaction_id": "check_slots",
+        "tool_name": "calendar.check_availability",
+        "arguments": {"date": "2026-03-10"}
+      }
+    },
+    {
+      "event_id": "e2",
+      "sequence": 2,
+      "type": "tool_result",
+      "data": {
+        "call_id": "c1",
+        "status": "success",
+        "result": {"available": true, "slot": "10:00"}
+      }
+    },
+    {
+      "event_id": "e3",
+      "sequence": 3,
+      "type": "tool_call",
+      "data": {
+        "call_id": "c2",
+        "operation_id": "op-book",
+        "attempt": 1,
+        "scenario_interaction_id": "book_sync",
+        "tool_name": "calendar.create_event",
+        "arguments": {"date": "2026-03-10", "duration_minutes": 30}
+      }
+    },
+    {
+      "event_id": "e4",
+      "sequence": 4,
+      "type": "tool_result",
+      "data": {
+        "call_id": "c2",
+        "status": "success",
+        "result": {"event_id": "evt-101", "status": "confirmed"}
+      }
+    }
+  ],
+  "final_response": {
+    "text": "The 30-minute sync on 2026-03-10 is confirmed (evt-101).",
+    "data": {"event_id": "evt-101", "status": "confirmed"}
+  }
+}

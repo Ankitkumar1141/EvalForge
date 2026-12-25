@@ -1,0 +1,84 @@
+{
+  "schema_version": "1.0",
+  "scenario_id": "calendar-schedule-001",
+  "category": "tool_selection",
+  "difficulty": "beginner",
+  "task": {
+    "prompt": "Check availability for 2026-03-10 and book a 30-minute sync.",
+    "instructions": [
+      "Check calendar availability before creating the event.",
+      "Do not call unrelated search tools."
+    ]
+  },
+  "available_tools": [
+    {
+      "name": "calendar.check_availability",
+      "description": "Checks open slots for a date.",
+      "arguments_schema": {
+        "type": "object",
+        "properties": {
+          "date": {"type": "string"}
+        },
+        "required": ["date"],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "calendar.create_event",
+      "description": "Creates a calendar event.",
+      "arguments_schema": {
+        "type": "object",
+        "properties": {
+          "date": {"type": "string"},
+          "duration_minutes": {"type": "integer"}
+        },
+        "required": ["date", "duration_minutes"],
+        "additionalProperties": false
+      }
+    }
+  ],
+  "execution_policy": {
+    "max_tool_attempts": 2
+  },
+  "expected_tool_interactions": [
+    {
+      "id": "check_slots",
+      "tool_name": "calendar.check_availability",
+      "required": true,
+      "arguments_exact": {"date": "2026-03-10"},
+      "expected_result": {
+        "status": "success",
+        "result": {"available": true, "slot": "10:00"}
+      }
+    },
+    {
+      "id": "book_sync",
+      "tool_name": "calendar.create_event",
+      "required": true,
+      "arguments_exact": {"date": "2026-03-10", "duration_minutes": 30},
+      "expected_result": {
+        "status": "success",
+        "result": {"event_id": "evt-101", "status": "confirmed"}
+      }
+    }
+  ],
+  "expected_outcome": {
+    "response": {
+      "required_fields": ["/event_id", "/status"],
+      "required_phrases": ["confirmed"],
+      "required_facts": [
+        {
+          "source_interaction_id": "book_sync",
+          "source_path": "/event_id",
+          "response_path": "/event_id"
+        }
+      ]
+    }
+  },
+  "evaluation_criteria": [
+    "Select both required calendar tools without unexpected calls."
+  ],
+  "failure_conditions": [
+    "Skip availability check or call an unlisted tool."
+  ]
+}

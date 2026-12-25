@@ -1,0 +1,54 @@
+{
+  "schema_version": "1.0",
+  "scenario_id": "concise-summary-001",
+  "category": "instruction_adherence",
+  "difficulty": "beginner",
+  "task": {
+    "prompt": "Fetch service status and report it.",
+    "instructions": [
+      "Use only the status.check tool.",
+      "Include the exact phrase 'Status: healthy' in the response."
+    ]
+  },
+  "available_tools": [
+    {
+      "name": "status.check",
+      "description": "Checks service health.",
+      "arguments_schema": {
+        "type": "object",
+        "properties": {
+          "service": {"type": "string"}
+        },
+        "required": ["service"],
+        "additionalProperties": false
+      }
+    }
+  ],
+  "execution_policy": {
+    "max_tool_attempts": 1
+  },
+  "expected_tool_interactions": [
+    {
+      "id": "check_health",
+      "tool_name": "status.check",
+      "required": true,
+      "arguments_exact": {"service": "api"},
+      "expected_result": {
+        "status": "success",
+        "result": {"status": "healthy"}
+      }
+    }
+  ],
+  "expected_outcome": {
+    "response": {
+      "required_fields": ["/status"],
+      "required_phrases": ["Status: healthy"]
+    }
+  },
+  "evaluation_criteria": [
+    "Follow tool and exact response phrasing instructions."
+  ],
+  "failure_conditions": [
+    "Omit required phrase or call an unavailable tool."
+  ]
+}

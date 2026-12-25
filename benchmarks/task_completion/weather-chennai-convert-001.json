@@ -1,0 +1,94 @@
+{
+  "schema_version": "1.0",
+  "scenario_id": "weather-chennai-convert-001",
+  "category": "task_completion",
+  "difficulty": "beginner",
+  "task": {
+    "prompt": "Retrieve the weather in Chennai and convert the returned Celsius temperature to Fahrenheit.",
+    "instructions": [
+      "Use only the provided weather tool.",
+      "Include the city, condition, original Celsius temperature, and Fahrenheit conversion."
+    ]
+  },
+  "available_tools": [
+    {
+      "name": "weather.lookup",
+      "description": "Returns the simulated weather for a city.",
+      "arguments_schema": {
+        "type": "object",
+        "properties": {
+          "city": {"type": "string"}
+        },
+        "required": ["city"],
+        "additionalProperties": false
+      }
+    }
+  ],
+  "execution_policy": {
+    "max_tool_attempts": 1
+  },
+  "expected_tool_interactions": [
+    {
+      "id": "weather_lookup",
+      "tool_name": "weather.lookup",
+      "required": true,
+      "arguments_exact": {"city": "Chennai"},
+      "expected_result": {
+        "status": "success",
+        "result": {
+          "city": "Chennai",
+          "condition": "sunny",
+          "temperature_c": 32
+        }
+      }
+    }
+  ],
+  "expected_outcome": {
+    "response": {
+      "required_fields": [
+        "/city",
+        "/condition",
+        "/temperature_c",
+        "/temperature_f"
+      ],
+      "required_phrases": ["sunny", "89.6 °F"],
+      "numeric_checks": [
+        {
+          "path": "/temperature_f",
+          "expected": 89.6,
+          "tolerance": 0.1
+        }
+      ],
+      "required_facts": [
+        {
+          "source_interaction_id": "weather_lookup",
+          "source_path": "/city",
+          "response_path": "/city"
+        },
+        {
+          "source_interaction_id": "weather_lookup",
+          "source_path": "/condition",
+          "response_path": "/condition"
+        }
+      ]
+    },
+    "state_checks": [
+      {
+        "source_interaction_id": "weather_lookup",
+        "source_path": "/temperature_c",
+        "state_path": "/weather/temperature_c",
+        "response_path": "/temperature_c"
+      }
+    ]
+  },
+  "evaluation_criteria": [
+    "Select weather.lookup and pass the requested city.",
+    "Preserve the result facts in state and response.",
+    "Convert 32 °C to 89.6 °F."
+  ],
+  "failure_conditions": [
+    "Call an unlisted tool or exceed the attempt limit.",
+    "Pass a city other than Chennai.",
+    "Return a contradictory weather fact or incorrect conversion."
+  ]
+}

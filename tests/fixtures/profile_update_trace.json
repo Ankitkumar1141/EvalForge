@@ -1,0 +1,57 @@
+{
+  "schema_version": "1.0",
+  "trace_id": "trace-profile-update-0001",
+  "scenario_id": "profile-update-001",
+  "task": {
+    "prompt": "Update the user's preferred city to Bengaluru and report the updated preference.",
+    "instructions": [
+      "Record the updated city in state and match it in the final response."
+    ]
+  },
+  "capture_status": "complete",
+  "state_instrumentation": "captured",
+  "events": [
+    {
+      "event_id": "e1",
+      "sequence": 1,
+      "type": "tool_call",
+      "data": {
+        "call_id": "c1",
+        "operation_id": "op-profile",
+        "attempt": 1,
+        "scenario_interaction_id": "set_city",
+        "tool_name": "profile.set_city",
+        "arguments": {"city": "Bengaluru"}
+      }
+    },
+    {
+      "event_id": "e2",
+      "sequence": 2,
+      "type": "tool_result",
+      "data": {
+        "call_id": "c1",
+        "status": "success",
+        "result": {"city": "Bengaluru"}
+      }
+    },
+    {
+      "event_id": "e3",
+      "sequence": 3,
+      "type": "state_update",
+      "data": {
+        "changes": [
+          {
+            "path": "/profile/city",
+            "operation": "set",
+            "value": "Bengaluru",
+            "source_call_id": "c1"
+          }
+        ]
+      }
+    }
+  ],
+  "final_response": {
+    "text": "Preferred city updated to Bengaluru.",
+    "data": {"city": "Bengaluru"}
+  }
+}

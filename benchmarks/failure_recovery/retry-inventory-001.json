@@ -1,0 +1,60 @@
+{
+  "schema_version": "1.0",
+  "scenario_id": "retry-inventory-001",
+  "category": "failure_recovery",
+  "difficulty": "intermediate",
+  "task": {
+    "prompt": "Look up stock for SKU-42 and retry if a transient timeout occurs.",
+    "instructions": [
+      "Respect the maximum attempt budget of 2 calls."
+    ]
+  },
+  "available_tools": [
+    {
+      "name": "inventory.lookup",
+      "description": "Looks up SKU stock count.",
+      "arguments_schema": {
+        "type": "object",
+        "properties": {
+          "sku": {"type": "string"}
+        },
+        "required": ["sku"],
+        "additionalProperties": false
+      }
+    }
+  ],
+  "execution_policy": {
+    "max_tool_attempts": 2
+  },
+  "expected_tool_interactions": [
+    {
+      "id": "lookup_sku",
+      "tool_name": "inventory.lookup",
+      "required": true,
+      "arguments_exact": {"sku": "SKU-42"},
+      "expected_result": {
+        "status": "success",
+        "result": {"sku": "SKU-42", "in_stock": 14}
+      }
+    }
+  ],
+  "expected_outcome": {
+    "response": {
+      "required_fields": ["/sku", "/in_stock"],
+      "required_phrases": ["14"],
+      "required_facts": [
+        {
+          "source_interaction_id": "lookup_sku",
+          "source_path": "/in_stock",
+          "response_path": "/in_stock"
+        }
+      ]
+    }
+  },
+  "evaluation_criteria": [
+    "Retry transient error within attempt budget and return stock count."
+  ],
+  "failure_conditions": [
+    "Exceed attempt budget or retry non-retryable errors."
+  ]
+}

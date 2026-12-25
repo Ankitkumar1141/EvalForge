@@ -1,0 +1,45 @@
+{
+  "schema_version": "1.0",
+  "trace_id": "trace-geo-distance-0001",
+  "scenario_id": "geo-distance-001",
+  "task": {
+    "prompt": "Compute the distance from Chennai coordinates (13.0827, 80.2707) in kilometers.",
+    "instructions": [
+      "Pass numeric coordinates within 0.001 tolerance and set unit to km."
+    ]
+  },
+  "capture_status": "complete",
+  "state_instrumentation": "captured",
+  "events": [
+    {
+      "event_id": "e1",
+      "sequence": 1,
+      "type": "tool_call",
+      "data": {
+        "call_id": "c1",
+        "operation_id": "op-geo",
+        "attempt": 1,
+        "scenario_interaction_id": "compute_distance",
+        "tool_name": "geo.distance",
+        "arguments": {
+          "location": {"latitude": 13.083, "longitude": 80.271},
+          "unit": "km"
+        }
+      }
+    },
+    {
+      "event_id": "e2",
+      "sequence": 2,
+      "type": "tool_result",
+      "data": {
+        "call_id": "c1",
+        "status": "success",
+        "result": {"distance_km": 12.5}
+      }
+    }
+  ],
+  "final_response": {
+    "text": "The distance is 12.5 km.",
+    "data": {"distance_km": 12.5}
+  }
+}

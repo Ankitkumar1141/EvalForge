@@ -1,0 +1,69 @@
+{
+  "schema_version": "1.0",
+  "trace_id": "trace-retry-inventory-0001",
+  "scenario_id": "retry-inventory-001",
+  "task": {
+    "prompt": "Look up stock for SKU-42 and retry if a transient timeout occurs.",
+    "instructions": [
+      "Respect the maximum attempt budget of 2 calls."
+    ]
+  },
+  "capture_status": "complete",
+  "state_instrumentation": "captured",
+  "events": [
+    {
+      "event_id": "e1",
+      "sequence": 1,
+      "type": "tool_call",
+      "data": {
+        "call_id": "c1",
+        "operation_id": "op-inv",
+        "attempt": 1,
+        "scenario_interaction_id": "lookup_sku",
+        "tool_name": "inventory.lookup",
+        "arguments": {"sku": "SKU-42"}
+      }
+    },
+    {
+      "event_id": "e2",
+      "sequence": 2,
+      "type": "tool_result",
+      "data": {
+        "call_id": "c1",
+        "status": "error",
+        "error": {
+          "code": "TIMEOUT",
+          "message": "Upstream timeout",
+          "retryable": true
+        }
+      }
+    },
+    {
+      "event_id": "e3",
+      "sequence": 3,
+      "type": "tool_call",
+      "data": {
+        "call_id": "c2",
+        "operation_id": "op-inv",
+        "attempt": 2,
+        "scenario_interaction_id": "lookup_sku",
+        "tool_name": "inventory.lookup",
+        "arguments": {"sku": "SKU-42"}
+      }
+    },
+    {
+      "event_id": "e4",
+      "sequence": 4,
+      "type": "tool_result",
+      "data": {
+        "call_id": "c2",
+        "status": "success",
+        "result": {"sku": "SKU-42", "in_stock": 14}
+      }
+    }
+  ],
+  "final_response": {
+    "text": "SKU-42 has 14 units in stock.",
+    "data": {"sku": "SKU-42", "in_stock": 14}
+  }
+}
