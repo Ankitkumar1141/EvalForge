@@ -7,8 +7,6 @@
 *credentials*.json
 *secrets*.json
 
-# n8n local data and exports with credentials
-.n8n/
 *.sqlite
 *.db
 

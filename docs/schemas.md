@@ -143,20 +143,11 @@ mypy
 
 Tests use local fixtures and do not call APIs or execute tools.
 
-## Current limitations
+## Evaluation boundaries
 
-- Deterministic evaluators are implemented for tool selection, tool arguments, and failure
-  recovery (see [docs/tool-selection.md](tool-selection.md),
-  [docs/tool-arguments.md](tool-arguments.md), and
-  [docs/failure-recovery.md](failure-recovery.md)); the remaining three evaluation dimensions,
-  benchmark execution, and reports are not included yet.
-- Schema validation establishes data shape and event integrity, not whether the agent behaved
-  correctly.
-- The trusted adapter annotation links calls to scenario interactions when supplied. If it is
-  omitted, later evaluators must match calls from available evidence and must not guess when that
-  match is ambiguous.
-- State checks only cover state surfaces explicitly captured by an adapter.
-- Free-form semantic response checks require human review or a future optional evaluator.
-
-The n8n model-answer workflow and its historical results remain separate legacy assets; see the
-[README](../README.md) and existing workflow documentation.
+Schema validation establishes data shape and event integrity. The six evaluators assess observable
+trace evidence against scenario expectations; they do not establish hidden agent state or reasoning.
+State checks cover only state surfaces captured by the trace. Free-form semantic equivalence is not
+inferred: response checks use deterministic fields, phrases, numbers, and facts declared by the
+scenario. When capture is partial or evidence is missing, the relevant evaluator can report that the
+dimension was only partially evaluated or not evaluated.

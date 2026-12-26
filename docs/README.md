@@ -1,18 +1,17 @@
 # EvalForge Documentation
 
-Welcome to the documentation for **EvalForge**, a deterministic, provider-neutral, offline-capable
-framework for evaluating AI agent reliability from recorded execution traces.
+EvalForge evaluates recorded AI agent execution traces against versioned scenarios. It does not
+create agents, run live workflows, connect to LLM providers, or provide a web dashboard.
 
-## Core Reference
+## Architecture and Core Reference
 
-- [Schemas and Validation](schemas.md) — Versioned Pydantic v2 models (`Trace`, `BenchmarkScenario`),
-  JSON/JSONL loaders, integrity rules, and trace warnings.
-- [Runner, Reporting, and CLI](cli-and-runner.md) — Multi-dimension evaluation runner APIs,
-  deterministic JSON/Markdown report formats, CLI usage, and exit codes.
+- [Architecture](architecture.md) — Data flow and package responsibilities.
+- [Schemas and Validation](schemas.md) — Versioned Pydantic v2 models, loaders, integrity rules,
+  deterministic checks, and trace warnings.
+- [Runner, Reporting, and CLI](cli-and-runner.md) — Evaluation APIs, JSON and Markdown reports,
+  CLI usage, and exit codes.
 
-## Six Evaluation Dimensions
-
-Each dimension is evaluated independently with zero-denominator `null` scores and structured findings:
+## Six Independent Evaluation Dimensions
 
 1. [Tool Selection Correctness](tool-selection.md)
 2. [Tool Argument Correctness](tool-arguments.md)
@@ -21,16 +20,10 @@ Each dimension is evaluated independently with zero-denominator `null` scores an
 5. [Instruction Adherence](instruction-adherence.md)
 6. [Task Completion](task-completion.md)
 
+Each dimension reports independent evidence and metrics. EvalForge does not combine them into a
+single reliability score.
+
 ## Contributing
 
-- [Contributing Guide](../CONTRIBUTING.md) — Environment setup, running checks, adding evaluators
-  and benchmark scenarios, and pull request workflow.
-
-## Legacy n8n Model-Answer Comparison Workflow
-
-The original n8n LLM answer-quality comparison workflow is preserved separately from EvalForge's
-agent reliability core:
-
-- [Workflow Architecture](architecture.md)
-- [Evaluation Methodology](evaluation-methodology.md)
-- [Setup Guide](setup-guide.md)
+See the [Contributing Guide](../CONTRIBUTING.md) for setup, checks, evaluator work, and benchmark
+scenario contributions.

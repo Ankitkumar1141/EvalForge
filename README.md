@@ -166,20 +166,6 @@ All tests use local fixtures and run completely offline.
 Contributions are welcome! Please read [CONTRIBUTING.md](CONTRIBUTING.md) before opening an issue
 or pull request.
 
-## Legacy n8n Model-Answer Comparison
-
-The original n8n workflow remains preserved at
-[workflow/ai-model-evaluation.json](workflow/ai-model-evaluation.json), with its supporting
-documentation in [docs/architecture.md](docs/architecture.md),
-[docs/evaluation-methodology.md](docs/evaluation-methodology.md), and
-[docs/setup-guide.md](docs/setup-guide.md).
-
-That workflow compares model-generated text answers using provider APIs and an external AI judge.
-It is **not** the EvalForge agent reliability evaluator and is not part of the zero-cost offline
-core. Historical artifacts in `results/` and `screenshots/` are preserved for reference and do **not**
-represent EvalForge agent reliability benchmarks.
-
 ## License
 
-EvalForge and the preserved project assets are distributed under the MIT License; see
-[LICENSE](LICENSE).
+EvalForge is distributed under the MIT License; see [LICENSE](LICENSE).

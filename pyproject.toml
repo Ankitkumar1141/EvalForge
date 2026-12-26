@@ -23,8 +23,8 @@ classifiers = [
 dependencies = ["pydantic>=2.7,<3"]
 
 [project.urls]
-Repository = "https://github.com/aat19-06/ai-model-evaluation-automation"
-Issues = "https://github.com/aat19-06/ai-model-evaluation-automation/issues"
+Repository = "https://github.com/aat19-06/EvalForge"
+Issues = "https://github.com/aat19-06/EvalForge/issues"
 
 [project.scripts]
 evalforge = "evalforge.cli:main"

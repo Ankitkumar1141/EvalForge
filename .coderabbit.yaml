@@ -1,0 +1,69 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+language: en-US
+inheritance: true
+tone_instructions: >-
+  Keep findings concise, specific, and actionable. Report concrete, high-confidence problems only;
+  skip style-only, speculative, and unrelated refactoring suggestions.
+reviews:
+  profile: quiet
+  auto_review:
+    enabled: true
+    drafts: false
+  path_instructions:
+    - path: "src/evalforge/**"
+      instructions: |
+        EvalForge is an offline-capable, provider-neutral framework that evaluates recorded agent
+        traces against expected scenarios. It does not create agents, execute live workflows, call
+        LLM providers, or use LLM-as-judge evaluation. Preserve the existing architecture and APIs.
+        Report actionable bugs in behavior, input handling, validation, failure paths, type safety,
+        or maintainability. Do not recommend paid APIs, live model calls, external services in the
+        core, composite reliability scores, speculative refactors, or style-only changes.
+        The six independent dimensions are Tool Selection Correctness, Tool Argument Correctness,
+        Failure Recovery, State Consistency, Instruction Adherence, and Task Completion.
+    - path: "src/evalforge/schemas.py"
+      instructions: |
+        Review the versioned Pydantic v2 scenario, trace, event, and result contracts for strictness,
+        backward compatibility, accurate constraints, and safe handling of malformed or oversized
+        input. Preserve the existing schema version and model contracts unless a change explicitly
+        requires a migration. Require focused schema and loader regression tests for behavior changes.
+    - path: "src/evalforge/evaluators/**"
+      instructions: |
+        Review the changed evaluator against its own dimension contract and the recorded evidence
+        available in Trace and BenchmarkScenario. Check partial traces, missing or ambiguous
+        evidence, retries, zero denominators, and state attribution where relevant. Keep all six
+        dimensions independent; do not infer hidden state, semantic equivalence, or unsupported
+        recovery. Require focused evaluator regression tests for behavior changes and avoid changes
+        to unrelated evaluators.
+    - path: "src/evalforge/loaders.py"
+      instructions: |
+        Check JSON, JSONL, directory, and manifest loading for malformed input, path resolution,
+        resource limits, and useful error reporting. Keep loading local and deterministic; do not
+        add network fetching or provider dependencies. Require regression tests for changed input
+        behavior.
+    - path: "src/evalforge/validation.py"
+      instructions: |
+        Check scenario-to-trace consistency, event integrity, trusted interaction annotations, and
+        warning versus error behavior. Do not treat observable behavior mismatches as structural
+        invalidity unless the existing contract requires it. Require focused regression tests for
+        changed validation behavior.
+    - path: "src/evalforge/runner.py"
+      instructions: |
+        Preserve deterministic case ordering, independent execution of all six evaluators, and the
+        distinction between validation errors and evaluator execution errors. Check isolation and
+        edge cases. Require runner regression tests for behavior changes; do not introduce a
+        composite score.
+    - path: "src/evalforge/cli.py"
+      instructions: |
+        Preserve existing command names, flags, exit-code semantics, offline operation, and useful
+        input errors. Require CLI regression tests for changes to arguments, output, or exit codes.
+    - path: "src/evalforge/reporting.py"
+      instructions: |
+        Preserve deterministic JSON and Markdown output, accurate independent dimension results,
+        and null scores for zero denominators. Do not invent aggregate reliability scores. Require
+        reporting regression tests for output or serialization behavior changes.
+    - path: "tests/**"
+      instructions: |
+        Review tests for deterministic offline coverage of the behavior changed. Prefer focused
+        regression cases for valid input, malformed input, edge conditions, and failure paths as
+        relevant. Do not require unrelated tests or duplicate coverage, and do not recommend live
+        services or LLM calls in the core test suite.
