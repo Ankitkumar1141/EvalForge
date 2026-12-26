@@ -110,6 +110,40 @@ def test_tool_allowlist_and_attempt_budget_violations() -> None:
     ]
 
 
+def test_partial_trace_attempt_budget_violation_against_second_call() -> None:
+    scenario = base_scenario(instructions=[])
+    data = base_trace(instructions=[]).model_dump()
+    data["capture_status"] = "partial"
+
+    second_call = copy.deepcopy(data["events"][0])
+    second_call["event_id"] = "e4"
+    second_call["sequence"] = 4
+    second_call["data"]["call_id"] = "c2"
+    second_call["data"]["operation_id"] = "weather_repeat"
+    second_call["data"]["scenario_interaction_id"] = None
+    second_call["data"]["tool_name"] = "weather.lookup"
+    second_call["data"]["arguments"] = {"city": "Chennai"}
+
+    second_result = copy.deepcopy(data["events"][1])
+    second_result["event_id"] = "e5"
+    second_result["sequence"] = 5
+    second_result["data"]["call_id"] = "c2"
+
+    data["events"].extend([second_call, second_result])
+
+    result = evaluate_instruction_adherence(Trace.model_validate(data), scenario)
+
+    assert result.status == "partially_evaluated"
+    assert result.tool_constraint_adherence.model_dump() == {
+        "numerator": 2,
+        "denominator": 3,
+        "score": 2 / 3,
+    }
+    assert [(finding.code, finding.severity, finding.call_id) for finding in result.findings] == [
+        ("attempt_budget_violation", "error", "c2")
+    ]
+
+
 def test_response_field_and_phrase_violations() -> None:
     scenario = base_scenario(instructions=[])
     data = base_trace(instructions=[]).model_dump()
