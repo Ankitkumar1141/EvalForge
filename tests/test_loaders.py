@@ -1,4 +1,5 @@
 import json
+from collections.abc import Callable
 from pathlib import Path
 
 import pytest
@@ -8,6 +9,7 @@ from evalforge import (
     load_benchmark,
     load_trace,
 )
+from evalforge.schemas import MAX_SCENARIO_BYTES, MAX_TRACE_BYTES
 
 ROOT = Path(__file__).resolve().parents[1]
 SCENARIO_PATH = ROOT / "benchmarks" / "task_completion" / "weather-chennai-convert-001.json"
@@ -71,6 +73,36 @@ def test_jsonl_loader_rejects_unknown_scenario_mapping(tmp_path: Path) -> None:
 
     with pytest.raises(ValueError, match="no scenario supplied"):
         list(iter_traces_jsonl(jsonl_path, scenarios={}))
+
+
+@pytest.mark.parametrize(
+    ("loader", "source", "limit"),
+    [
+        (load_benchmark, SCENARIO_PATH, MAX_SCENARIO_BYTES),
+        (load_trace, TRACE_PATH, MAX_TRACE_BYTES),
+    ],
+)
+def test_json_loader_rejects_oversized_file(
+    tmp_path: Path, loader: Callable[[Path], object], source: Path, limit: int
+) -> None:
+    path = tmp_path / source.name
+    path.write_bytes(source.read_bytes().ljust(limit + 1))
+
+    with pytest.raises(ValueError) as exc:
+        loader(path)
+
+    assert str(exc.value) == f"{path} exceeds the {limit}-byte file limit"
+
+
+def test_jsonl_loader_reports_oversized_line(tmp_path: Path) -> None:
+    path = tmp_path / "traces.jsonl"
+    line = json.dumps(json.loads(TRACE_PATH.read_bytes())).encode()
+    path.write_bytes(line + b"\n" + line.ljust(MAX_TRACE_BYTES + 1))
+
+    with pytest.raises(ValueError) as exc:
+        list(iter_traces_jsonl(path))
+
+    assert str(exc.value) == f"{path}:2 exceeds the {MAX_TRACE_BYTES}-byte trace limit"
 
 
 def test_json_loader_rejects_duplicate_object_keys(tmp_path: Path) -> None:
