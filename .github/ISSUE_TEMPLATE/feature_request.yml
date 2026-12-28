@@ -66,3 +66,12 @@ body:
       description: Optional. Describe any other approaches you considered.
     validations:
       required: false
+
+  - type: markdown
+    attributes:
+      value: |
+        ### How to claim this issue
+
+        Interested in working on this issue? Comment exactly `/claim` below. The automatic claiming workflow will assign the issue to you if it is available.
+
+        Please claim an issue only when you are ready to work on it.
