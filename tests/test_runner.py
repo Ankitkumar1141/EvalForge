@@ -14,11 +14,14 @@ from evalforge import (
     evaluate_manifest,
     evaluate_trace,
     evaluate_trace_case,
+    iter_traces_jsonl,
     load_benchmark,
     load_benchmarks_directory,
     load_trace,
     validate_inputs,
 )
+from evalforge.runner import JsonlValidationError
+from evalforge.schemas import MAX_TRACE_BYTES
 
 ROOT = Path(__file__).resolve().parents[1]
 SCENARIO_PATH = ROOT / "benchmarks" / "task_completion" / "weather-chennai-convert-001.json"
@@ -178,3 +181,56 @@ def test_load_benchmarks_directory_skips_non_scenario_json_files(tmp_path: Path)
     )
     with pytest.raises(ValidationError):
         load_benchmarks_directory(bench_dir)
+
+
+def test_load_benchmarks_directory_rejects_duplicate_scenario_ids(tmp_path: Path) -> None:
+    bench_dir = tmp_path / "benchmarks"
+    bench_dir.mkdir()
+    payload = json.loads(SCENARIO_PATH.read_text(encoding="utf-8"))
+    payload["scenario_id"] = "dup-scenario-001"
+    scenario_text = json.dumps(payload)
+
+    (bench_dir / "a_scenario.json").write_text(scenario_text, encoding="utf-8")
+    duplicate_path = bench_dir / "b_scenario.json"
+    duplicate_path.write_text(scenario_text, encoding="utf-8")
+
+    with pytest.raises(ValueError, match="Duplicate scenario_id") as exc_info:
+        load_benchmarks_directory(bench_dir)
+
+    message = str(exc_info.value)
+    assert "dup-scenario-001" in message
+    assert str(duplicate_path) in message
+
+
+def test_load_benchmarks_directory_loads_unique_scenario_ids(tmp_path: Path) -> None:
+    bench_dir = tmp_path / "benchmarks"
+    bench_dir.mkdir()
+    first = json.loads(SCENARIO_PATH.read_text(encoding="utf-8"))
+    second = dict(first)
+    first["scenario_id"] = "scenario-a"
+    second["scenario_id"] = "scenario-b"
+
+    (bench_dir / "a_scenario.json").write_text(json.dumps(first), encoding="utf-8")
+    (bench_dir / "b_scenario.json").write_text(json.dumps(second), encoding="utf-8")
+
+    loaded = load_benchmarks_directory(bench_dir)
+    assert list(loaded) == ["scenario-a", "scenario-b"]
+
+
+def test_jsonl_validation_collects_errors_without_changing_the_iterator(tmp_path: Path) -> None:
+    trace = json.loads(TRACE_PATH.read_text(encoding="utf-8"))
+    trace["capture_status"] = "partial"
+    path = tmp_path / "traces.jsonl"
+    oversized = b"{" + b" " * MAX_TRACE_BYTES + b"}"
+    path.write_bytes(oversized + b"\n" + b"[" * 10000 + b"\n" + json.dumps(trace).encode())
+
+    with pytest.raises(JsonlValidationError) as failure:
+        validate_inputs(traces_jsonl_path=path)
+    first, second = failure.value.errors
+    assert f"{path}:1:" in first and "byte trace limit" in first
+    assert f"{path}:2:" in second and "nesting" in second
+    assert any("partial_capture" in warning for warning in failure.value.warnings)
+
+    with pytest.raises(ValueError, match="byte trace limit") as error:
+        next(iter_traces_jsonl(path))
+    assert f"{path}:2:" not in str(error.value)

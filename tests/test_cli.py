@@ -29,6 +29,22 @@ def test_cli_validate_commands(capsys) -> None:
     assert "cannot be combined" in capsys.readouterr().err
 
 
+def test_validate_standalone_trace_reports_partial_capture(tmp_path: Path, capsys) -> None:
+    fixture = TRACE_PATH.with_name("concise_summary_trace.json")
+    trace = json.loads(fixture.read_text(encoding="utf-8"))
+    trace["capture_status"] = "partial"
+    trace["state_instrumentation"] = "unavailable"
+    path = tmp_path / "partial.json"
+    path.write_text(json.dumps(trace), encoding="utf-8")
+
+    assert main(["validate", "--trace", str(path)]) == 0
+    out, err = capsys.readouterr()
+    assert f"Warning: [{trace['trace_id']}] partial_capture:" in out
+    assert "state_instrumentation_unavailable" not in out
+    assert "Validation succeeded." in out
+    assert not err
+
+
 def test_cli_run_json_and_markdown_outputs(tmp_path: Path, capsys) -> None:
     json_out = tmp_path / "report.json"
     code = main(
@@ -92,3 +108,45 @@ def test_python_module_entrypoint() -> None:
     )
     assert proc.returncode == 0
     assert "Validation succeeded." in proc.stdout
+
+
+def test_validate_jsonl_reports_all_bad_lines_and_keeps_later_warnings(tmp_path, capsys) -> None:
+    partial = json.loads(TRACE_PATH.read_text(encoding="utf-8"))
+    partial["capture_status"] = "partial"
+    path = tmp_path / "mixed.jsonl"
+    path.write_bytes(b'\n{broken\n  \r\n{"a":1,"a":2}\n\xff\n{}\n' + json.dumps(partial).encode())
+
+    assert main(["validate", "--traces", str(path)]) == 2
+    out, err = capsys.readouterr()
+    assert "partial_capture" in out and "Validation succeeded" not in out
+    prefix = f"Validation error: {path}:"
+    lines = [line.removeprefix(prefix) for line in err.splitlines() if line.startswith(prefix)]
+    assert [line.split(":", 1)[0] for line in lines] == ["2", "4", "5", "6"]
+    assert "duplicate key" in err
+
+
+def test_validate_jsonl_continues_scenario_checks_after_parse_error(tmp_path, capsys) -> None:
+    valid = json.loads(TRACE_PATH.read_text(encoding="utf-8"))
+    valid["capture_status"] = "partial"
+    unknown = {**valid, "scenario_id": "unknown-scenario"}
+    mismatch = {**valid, "task": {**valid["task"], "prompt": "Different prompt"}}
+    path = tmp_path / "traces.jsonl"
+    path.write_text(
+        "bad\n" + "\n".join(json.dumps(t) for t in (unknown, mismatch, valid)), encoding="utf-8"
+    )
+    args = ["validate", "--benchmarks", str(ROOT / "benchmarks"), "--traces", str(path)]
+    assert main(args) == 2
+    out, err = capsys.readouterr()
+    assert f"{path}:1:" in err
+    assert f"{path}:2: no scenario supplied" in err
+    assert f"{path}:3: trace task prompt does not match" in err
+    assert out.count("partial_capture") == 1
+
+
+def test_validate_jsonl_empty_lines_and_valid_traces_succeed(tmp_path, capsys) -> None:
+    path = tmp_path / "valid.jsonl"
+    trace = json.loads(TRACE_PATH.read_text(encoding="utf-8"))
+    path.write_text(f"\n  \n{json.dumps(trace)}\n", encoding="utf-8")
+    assert main(["validate", "--traces", str(path)]) == 0
+    out, err = capsys.readouterr()
+    assert "Validation succeeded" in out and not err
