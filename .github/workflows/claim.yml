@@ -1,0 +1,57 @@
+name: Claim issue
+
+on:
+  issue_comment:
+    types: [created]
+
+permissions:
+  issues: write
+
+jobs:
+  claim:
+    if: >-
+      github.event.issue.pull_request == null &&
+      github.event.comment.user.type != 'Bot' &&
+      github.event.issue.state == 'open'
+    runs-on: ubuntu-latest
+    concurrency:
+      group: claim-issue-${{ github.event.issue.number }}
+      cancel-in-progress: false
+    steps:
+      - name: Claim issue or report existing claim
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          COMMENT_BODY: ${{ github.event.comment.body }}
+          CLAIMANT: ${{ github.event.comment.user.login }}
+        run: |
+          set -euo pipefail
+
+          command="$(printf '%s' "$COMMENT_BODY" | sed -zE 's/^[[:space:]]+//; s/[[:space:]]+$//')"
+          if [[ "$command" != "/claim" ]]; then
+            exit 0
+          fi
+
+          issue_json="$(gh api "repos/${GH_REPO}/issues/${ISSUE_NUMBER}")"
+          if [[ "$(jq -r '.state' <<<"$issue_json")" != "open" ]]; then
+            exit 0
+          fi
+
+          assignees="$(jq -r '[.assignees[].login] | join(", ")' <<<"$issue_json")"
+          if [[ -n "$assignees" ]]; then
+            formatted_assignees="$(jq -r '[.assignees[].login | "@" + .] | join(", ")' <<<"$issue_json")"
+            gh issue comment "$ISSUE_NUMBER" --repo "$GH_REPO" \
+              --body "This issue has already been claimed by ${formatted_assignees}."
+            exit 0
+          fi
+
+          if ! gh api --method POST "repos/${GH_REPO}/issues/${ISSUE_NUMBER}/assignees" \
+            -f "assignees[]=${CLAIMANT}" > /dev/null 2>&1; then
+            gh issue comment "$ISSUE_NUMBER" --repo "$GH_REPO" \
+              --body "The claim could not be completed because GitHub could not confirm the assignment. Check the assignees before retrying /claim, or ask a maintainer for help."
+            exit 0
+          fi
+
+          gh issue comment "$ISSUE_NUMBER" --repo "$GH_REPO" \
+            --body "Thanks @${CLAIMANT}! You have been assigned this issue."
