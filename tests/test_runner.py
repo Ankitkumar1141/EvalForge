@@ -58,6 +58,24 @@ def test_evaluate_trace_runs_all_six_dimensions() -> None:
     assert case.evaluators.task_completion is not None
 
 
+def test_evaluate_trace_case_preserves_findings_from_multiple_dimensions() -> None:
+    trace = _trace()
+    trace.final_response.data["temperature_f"] = 0.0
+
+    case = evaluate_trace_case(trace, _scenario())
+
+    assert case.status == "evaluated"
+    assert case.execution_errors == []
+    assert case.evaluators.instruction_adherence is not None
+    assert case.evaluators.task_completion is not None
+    assert [finding.code for finding in case.evaluators.instruction_adherence.findings] == [
+        "unverifiable_freeform_instructions"
+    ]
+    assert [finding.code for finding in case.evaluators.task_completion.findings] == [
+        "numeric_check_failed"
+    ]
+
+
 def test_evaluate_cases_preserves_order_and_isolates_validation_errors() -> None:
     valid_trace = _trace()
     valid_scenario = _scenario()
@@ -234,3 +252,27 @@ def test_jsonl_validation_collects_errors_without_changing_the_iterator(tmp_path
     with pytest.raises(ValueError, match="byte trace limit") as error:
         next(iter_traces_jsonl(path))
     assert f"{path}:2:" not in str(error.value)
+
+
+def test_evaluate_jsonl_skips_oversized_record_with_late_nonblank_and_eof(tmp_path: Path) -> None:
+    scenario = _scenario()
+    scenarios = {scenario.scenario_id: scenario}
+    valid = json.dumps(json.loads(TRACE_PATH.read_bytes())).encode()
+    path = tmp_path / "oversized.jsonl"
+    # The first bounded chunk is entirely whitespace. A later non-whitespace byte
+    # must still make this oversized line a validation error, not a skipped blank.
+    with path.open("wb") as stream:
+        stream.write(b"\n")
+        stream.write(b" " * (MAX_TRACE_BYTES + 2) + b"x\r\n")
+        stream.write(valid + b"\r\n")
+        stream.write(b"x" * (MAX_TRACE_BYTES + 1))  # Oversized line ending at EOF.
+
+    report = evaluate_jsonl(scenarios, path)
+    assert [case.status for case in report.cases] == [
+        "validation_error",
+        "evaluated",
+        "validation_error",
+    ]
+    assert [case.trace_path for case in report.cases] == [f"{path}:2", f"{path}:3", f"{path}:4"]
+    for case in (report.cases[0], report.cases[2]):
+        assert f"{MAX_TRACE_BYTES}-byte trace limit" in case.validation_errors[0]
