@@ -40,3 +40,37 @@ jobs:
 
       - name: Run mypy type check
         run: mypy --no-incremental
+
+  packaging:
+    name: Build and smoke-test distributions
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install build frontend
+        run: python -m pip install --upgrade build
+
+      - name: Build wheel and source distribution
+        run: python -m build
+
+      - name: Verify distribution artifacts
+        run: |
+          test -n "$(find dist -maxdepth 1 -type f -name '*.whl' -print -quit)"
+          test -n "$(find dist -maxdepth 1 -type f -name '*.tar.gz' -print -quit)"
+
+      - name: Create clean environment and install wheel
+        run: |
+          python -m venv .venv-package-check
+          .venv-package-check/bin/python -m pip install dist/*.whl
+
+      - name: Verify installed CLI commands
+        run: |
+          .venv-package-check/bin/evalforge --help
+          .venv-package-check/bin/python -m evalforge --help
